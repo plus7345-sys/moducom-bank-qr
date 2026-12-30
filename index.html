@@ -403,14 +403,18 @@ body.mode-pay{background:#EEF2F8}
           <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2.2"/></svg>
           송금 화면 미리보기
         </button>
+        <button id="btnCopyAcctInfo" class="btn ghost" type="button">
+          <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="2.5" width="8" height="4" rx="1.2" stroke="currentColor" stroke-width="2.2"/><path d="M16 4h1.5A2.5 2.5 0 0 1 20 6.5v13A2.5 2.5 0 0 1 17.5 22h-11A2.5 2.5 0 0 1 4 19.5v-13A2.5 2.5 0 0 1 6.5 4H8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8.5 11.5h7M8.5 15.5h4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          계좌정보 복사
+        </button>
         <button id="btnCopyLink" class="btn ghost" type="button">
           <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="2.2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-          송금 링크 복사
+          송금 화면 링크 복사
         </button>
       </div>
 
       <div class="link-box" id="linkBox" title="눌러서 복사">
-        <span class="link-label">QR에 담기는 송금 링크</span>
+        <span class="link-label">QR에 담기는 송금 화면 링크</span>
         <code class="link-text" id="linkText"></code>
       </div>
       <p class="file-warn" id="fileWarn" hidden>지금은 파일로 열려 있어 휴대폰 카메라로 스캔해도 열리지 않습니다. Cloudflare Pages·GitHub Pages 같은 웹 주소에 올린 뒤 사용하세요.</p>
@@ -756,7 +760,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       bank: $('bank'), acct: $('acct'), holder: $('holder'), shop: $('shop'),
       acctDigits: $('acctDigits'), formErr: $('formErr'),
       cardCanvas: $('cardCanvas'), linkText: $('linkText'), linkBox: $('linkBox'), fileWarn: $('fileWarn'),
-      btnCard: $('btnCard'), btnQr: $('btnQr'), btnPreview: $('btnPreview'), btnCopyLink: $('btnCopyLink')
+      btnCard: $('btnCard'), btnQr: $('btnQr'), btnPreview: $('btnPreview'), btnCopyAcctInfo: $('btnCopyAcctInfo'), btnCopyLink: $('btnCopyLink')
     };
 
     /* 은행 목록 채우기 */
@@ -989,6 +993,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       els.btnCard.disabled = !valid;
       els.btnQr.disabled = !valid || !qrMatrix;
       els.btnPreview.disabled = !valid;
+      els.btnCopyAcctInfo.disabled = !valid;
       els.btnCopyLink.disabled = !valid;
 
       renderCard();
@@ -1042,12 +1047,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       location.href = state.url;   // 같은 탭에서 손님 화면 열기 (← 생성기로 돌아가기 버튼 있음)
     });
 
+    function copyAcct(){
+      if (!state.url) return;
+      var info = state.bank.name + ' ' + formatAcct(state.digits) + ' ' + state.holder;
+      copyText(info).then(function(ok){
+        toast(ok ? '계좌정보가 복사되었습니다!' : '복사에 실패했습니다. 계좌정보를 길게 눌러 직접 복사해 주세요.');
+      });
+    }
     function copyLink(){
       if (!state.url) return;
       copyText(state.url).then(function(ok){
-        toast(ok ? '송금 링크가 복사되었습니다!' : '복사에 실패했습니다. 링크를 길게 눌러 직접 복사해 주세요.');
+        toast(ok ? '송금 화면 링크가 복사되었습니다!' : '복사에 실패했습니다. 링크를 길게 눌러 직접 복사해 주세요.');
       });
     }
+    els.btnCopyAcctInfo.addEventListener('click', copyAcct);
     els.btnCopyLink.addEventListener('click', copyLink);
     els.linkBox.addEventListener('click', copyLink);
 
