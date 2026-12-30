@@ -486,11 +486,11 @@ body.mode-pay{background:#EEF2F8}
 
     <section class="bank-section" aria-labelledby="bankTitle">
       <h2 id="bankTitle">내가 쓰는 은행 앱 열기</h2>
-      <p id="bankGuide" class="bank-guide">💡 버튼을 누르면 계좌번호가 복사되고 앱이 열려요 → '계좌번호 입력' 칸에 붙여넣기 하세요! (토스는 자동 입력)</p>
+      <p id="bankGuide" class="bank-guide">💡 버튼을 누르면 계좌번호가 복사되고 앱이 열려요 → '계좌번호 입력' 칸에 붙여넣기 하세요! (토스는 계좌번호 자동 입력)</p>
       <div id="bankGrid" class="bank-grid"></div>
       <div id="copyBanner" class="copy-banner" role="status" aria-live="polite" hidden></div>
       <div id="launchFallback" class="launch-fallback" role="status" hidden></div>
-      <p class="bank-note">※ 자동 실행은 휴대폰 기종·OS·앱 버전에 따라 달라질 수 있습니다. 열리지 않으면 계좌번호를 복사해 사용하는 은행 앱에서 직접 붙여넣어 주세요. (토스만 송금 화면에 계좌번호가 자동으로 넘어갑니다.)</p>
+      <p class="bank-note">※ 자동 실행은 휴대폰 기종·OS·앱 버전에 따라 달라질 수 있습니다. 열리지 않으면 계좌번호를 복사해 사용하는 은행 앱에서 직접 붙여넣어 주세요. (토스만 송금 화면에 계좌번호가 자동으로 넘어가고, 받는 은행은 토스 앱에서 고릅니다.)</p>
     </section>
 
     <footer class="pay-foot">
@@ -577,7 +577,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
      - KB스타뱅킹은 host=call 까지 포함한 kbbank://call 이라야 매니페스트 필터에 매칭됩니다.
      - NH농협은 앱이 3개(NH스마트뱅킹·NH올원뱅크·NH콕뱅크)라 기본은 NH스마트뱅킹으로 두고,
        앱이 열리지 않았을 때 대안 앱 버튼을 함께 보여줍니다.
-     - 토스는 supertoss://send?bank=..&accountNo=.. 로 송금 화면에 계좌번호를 넘깁니다.
+     - 토스는 supertoss://send?accountNo=.. 로 송금 화면에 계좌번호를 넘깁니다.
+       (bank= 파라미터를 넣으면 실기기에서 "계좌번호가 잘못됐습니다" 오류가 나므로 넣지 않습니다 — 2026-12-30 확인.
+        받는 은행은 토스 앱 안에서 손님이 고릅니다.)
 
      은행 앱은 업데이트로 스킴·패키지가 바뀔 수 있습니다. 그래서 안드로이드 intent에는
      S.browser_fallback_url을 넣어, 앱이 없거나 열리지 않으면 이 페이지(#noapp-<id>)로
@@ -603,8 +605,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     {id:'kakao',   label:'카카오뱅크', icon:'카뱅', full:'카카오뱅크',  color:'#FEE500', fg:'#1B1700',
      aScheme:'kakaobank://',                aPkg:'com.kakaobank.channel',        iScheme:'kakaobank://'},
     {id:'toss',    label:'토스',      icon:'토스', full:'토스',        color:'#3182F6', fg:'#FFFFFF',
-     aScheme:'supertoss://send?bank={tossBank}&accountNo={account}', aPkg:'viva.republica.toss',
-     iScheme:'supertoss://send?bank={tossBank}&accountNo={account}', prefill:true},
+     aScheme:'supertoss://send?accountNo={account}', aPkg:'viva.republica.toss',
+     iScheme:'supertoss://send?accountNo={account}', prefill:true},
     {id:'kbank',   label:'케이뱅크',  icon:'K뱅',  full:'케이뱅크',    color:'#5B4CF5', fg:'#FFFFFF',
      aScheme:'ukbanksmartbankshortcut://',  aPkg:'com.kbankwith.smartbank',      iScheme:'ukbanksmartbankrelay://'},
     {id:'mg',      label:'새마을금고', icon:'MG',   full:'새마을금고',  color:'#0B3B75', fg:'#FFFFFF',
@@ -1235,7 +1237,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     function copyFailMessage(){
       return '계좌번호 자동 복사에 실패했어요. 화면의 계좌번호를 길게 눌러 직접 복사해 주세요.';
     }
-    var TOSS_MSG = '✅ 계좌번호 복사 완료 · 토스 송금 화면으로 자동 연결합니다!';
+    var TOSS_MSG = '✅ 계좌번호 복사 완료 · 토스 송금 화면으로 계좌번호를 넘겨요! (받는 은행은 앱에서 선택)';
 
     /* 계좌번호 복사 버튼 */
     $('btnCopyAcct').addEventListener('click', function(){
